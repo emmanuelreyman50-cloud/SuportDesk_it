@@ -1,0 +1,127 @@
+-- MySQL Workbench Forward Engineering
+
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION';
+
+-- -----------------------------------------------------
+-- Schema mydb
+-- -----------------------------------------------------
+-- -----------------------------------------------------
+-- Schema supportdeck_it
+-- -----------------------------------------------------
+
+-- -----------------------------------------------------
+-- Schema supportdeck_it
+-- -----------------------------------------------------
+CREATE SCHEMA IF NOT EXISTS `supportdeck_it` DEFAULT CHARACTER SET utf8mb3 ;
+USE `supportdeck_it` ;
+
+-- -----------------------------------------------------
+-- Table `supportdeck_it`.`categorias_incidencia`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `supportdeck_it`.`categorias_incidencia` (
+  `id_categoria_incidencia` INT NOT NULL AUTO_INCREMENT,
+  `nombre_incidencia` VARCHAR(45) NOT NULL,
+  `Descripcion` VARCHAR(45) NULL DEFAULT NULL,
+  PRIMARY KEY (`id_categoria_incidencia`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb3;
+
+
+-- -----------------------------------------------------
+-- Table `supportdeck_it`.`empleado_solicitante`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `supportdeck_it`.`empleado_solicitante` (
+  `id_Empleado_solicitante` INT NOT NULL AUTO_INCREMENT,
+  `nombre` VARCHAR(45) NOT NULL,
+  `cargo` VARCHAR(45) NOT NULL,
+  `num_contacto` VARCHAR(45) NOT NULL,
+  `categorias_incidencia_id_categoria_incidencia` INT NOT NULL,
+  PRIMARY KEY (`id_Empleado_solicitante`),
+  INDEX `fk_empleado_solicitante_categorias_incidencia1_idx` (`categorias_incidencia_id_categoria_incidencia` ASC) VISIBLE,
+  CONSTRAINT `fk_empleado_solicitante_categorias_incidencia1`
+    FOREIGN KEY (`categorias_incidencia_id_categoria_incidencia`)
+    REFERENCES `supportdeck_it`.`categorias_incidencia` (`id_categoria_incidencia`)
+    ON DELETE NO ACTION
+    ON UPDATE NO ACTION)
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb3;
+
+
+-- -----------------------------------------------------
+-- Table `supportdeck_it`.`tecnico`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `supportdeck_it`.`tecnico` (
+  `id_Tecnico` INT NOT NULL AUTO_INCREMENT,
+  `nombre` VARCHAR(45) NOT NULL,
+  `correo` VARCHAR(45) NOT NULL,
+  `num_contacto` VARCHAR(45) NOT NULL,
+  `especialidad` VARCHAR(45) NOT NULL,
+  `estado` VARCHAR(45) NOT NULL,
+  PRIMARY KEY (`id_Tecnico`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb3;
+
+
+-- -----------------------------------------------------
+-- Table `supportdeck_it`.`tiket`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `supportdeck_it`.`tiket` (
+  `id_Tiket` INT NOT NULL AUTO_INCREMENT,
+  `descripcion` VARCHAR(45) NOT NULL,
+  `estado` VARCHAR(45) NOT NULL,
+  `Empleado_solicitante_id_Empleado_solicitante` INT NOT NULL,
+  `Categorias_incidencia_id_categoria_incidencia` INT NOT NULL,
+  PRIMARY KEY (`id_Tiket`),
+  INDEX `fk_Tiket_Empleado_solicitante1_idx` (`Empleado_solicitante_id_Empleado_solicitante` ASC) VISIBLE,
+  INDEX `fk_Tiket_Categorias_incidencia1_idx` (`Categorias_incidencia_id_categoria_incidencia` ASC) VISIBLE,
+  CONSTRAINT `fk_Tiket_Categorias_incidencia1`
+    FOREIGN KEY (`Categorias_incidencia_id_categoria_incidencia`)
+    REFERENCES `supportdeck_it`.`categorias_incidencia` (`id_categoria_incidencia`),
+  CONSTRAINT `fk_Tiket_Empleado_solicitante1`
+    FOREIGN KEY (`Empleado_solicitante_id_Empleado_solicitante`)
+    REFERENCES `supportdeck_it`.`empleado_solicitante` (`id_Empleado_solicitante`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb3;
+
+
+-- -----------------------------------------------------
+-- Table `supportdeck_it`.`tecnico_has_tiket`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `supportdeck_it`.`tecnico_has_tiket` (
+  `Tecnico_id_Tecnico` INT NOT NULL,
+  `Tiket_id_Tiket` INT NOT NULL,
+  PRIMARY KEY (`Tecnico_id_Tecnico`, `Tiket_id_Tiket`),
+  INDEX `fk_Tecnico_has_Tiket_Tiket1_idx` (`Tiket_id_Tiket` ASC) VISIBLE,
+  INDEX `fk_Tecnico_has_Tiket_Tecnico1_idx` (`Tecnico_id_Tecnico` ASC) VISIBLE,
+  CONSTRAINT `fk_Tecnico_has_Tiket_Tecnico1`
+    FOREIGN KEY (`Tecnico_id_Tecnico`)
+    REFERENCES `supportdeck_it`.`tecnico` (`id_Tecnico`),
+  CONSTRAINT `fk_Tecnico_has_Tiket_Tiket1`
+    FOREIGN KEY (`Tiket_id_Tiket`)
+    REFERENCES `supportdeck_it`.`tiket` (`id_Tiket`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb3;
+
+
+-- -----------------------------------------------------
+-- Table `supportdeck_it`.`usuario`
+-- -----------------------------------------------------
+CREATE TABLE IF NOT EXISTS `supportdeck_it`.`usuario` (
+  `id_Usuario` INT NOT NULL AUTO_INCREMENT,
+  `nombre` VARCHAR(45) NOT NULL,
+  `contraseña` VARCHAR(45) NOT NULL,
+  `Tecnico_id_Tecnico` INT NOT NULL,
+  PRIMARY KEY (`id_Usuario`),
+  INDEX `fk_Usuario_Tecnico1_idx` (`Tecnico_id_Tecnico` ASC) VISIBLE,
+  CONSTRAINT `fk_Usuario_Tecnico1`
+    FOREIGN KEY (`Tecnico_id_Tecnico`)
+    REFERENCES `supportdeck_it`.`tecnico` (`id_Tecnico`))
+ENGINE = InnoDB
+DEFAULT CHARACTER SET = utf8mb3;
+
+
+SET SQL_MODE=@OLD_SQL_MODE;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
